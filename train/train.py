@@ -5,6 +5,7 @@ from train.unet_model import UNet
 import numpy as np
 from sklearn.model_selection import GroupKFold, ParameterSampler
 import time
+import keras
 
 def _augment_data(images, rng):
     '''
@@ -78,6 +79,7 @@ def tune(train_images, n_folds=4, n_trials=10, epochs=25):
         fold_scores = []
 
         for tr_idx, va_idx in kf.split(train_images, groups=groups):
+            keras.backend.clear_session()
             print(f"Fold...")
             fold_train = [train_images[i] for i in tr_idx]
             fold_val = [train_images[i] for i in va_idx]

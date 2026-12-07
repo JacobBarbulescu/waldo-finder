@@ -8,7 +8,7 @@ import numpy as np
 def main():
     train_images, test_images = preprocess()
 
-    best_params, results = tune(train_images)
+    best_params, results = tune(train_images, epochs=1)
 
     with open("output/tuning.json", "w") as f:
         json.dump({
