@@ -86,18 +86,18 @@ def tune(train_images, n_folds=4, n_trials=10, epochs=25):
 
             X, Y = _make_crops(_augment_data(fold_train, rng), rng)
             model = UNet(**params).model
-            model.fit(X, Y, epochs=epochs, batch_size=params["batch_size"], verbose=0)
+            model.fit(X, Y, epochs=epochs, batch_size=params["batch_size"], verbose=2)
 
             fold_scores.append(evaluate(model, fold_val))
 
         score = np.mean(fold_scores)
         results.append((params, score))
-        print(f"{params} -> {score:.3f}")
+        print(f"{params} -> {score:.3f}, {time.time() - start:.1f}s")
 
         if score > best_score:
             best_score, best_params = score, params
 
-    print(f"\nbest: {best_params} ({best_score:.3f}), {time.time() - start:.1f}s)")
+    print(f"\nbest: {best_params} ({best_score:.3f})")
     return best_params, results
 
 def full_train(best_params, train_images):
