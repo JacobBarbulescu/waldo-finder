@@ -86,7 +86,7 @@ def tune(train_images, n_folds=4, n_trials=10, epochs=25):
 
             X, Y = _make_crops(_augment_data(fold_train, rng), rng)
             model = UNet(**params).model
-            model.fit(X, Y, epochs=epochs, batch_size=params["batch_size"], verbose=2)
+            model.fit(X, Y, epochs=epochs, batch_size=params["batch_size"], verbose=0)
 
             fold_scores.append(evaluate(model, fold_val))
 
