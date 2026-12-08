@@ -1,4 +1,4 @@
-from train.train import tune, tune_pretrained, full_train, _augment_data
+from train.train import tune, tune_pretrained, _augment_data
 from preprocessing.make_labels import preprocess, show_overlay
 
 import json
