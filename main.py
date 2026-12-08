@@ -10,7 +10,7 @@ def main():
 
     best_params, results = tune(train_images)
 
-    with open("output/tuning.json", "w") as f:
+    with open("tuning.json", "w") as f:
         json.dump({
             "best_params": best_params,
             "results": [{"params": p, "score": float(s)} for p, s in results],
