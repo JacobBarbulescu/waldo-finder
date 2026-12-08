@@ -53,10 +53,10 @@ def _make_crops(images, rng, n_per_image=40, size=256, p_pos=0.5):
 
 def _fit_pretrained(params, X, Y, frozen_epochs=10, finetune_epochs=15):
     unet = PretrainedUNet(**params)
-    unet.model.fit(X, Y, epochs=frozen_epochs, batch_size=params["batch_size"], verbose=2)
+    unet.model.fit(X, Y, epochs=frozen_epochs, batch_size=params["batch_size"], verbose=0)
 
     unet.unfreeze_encoder(params["learning_rate"] / 10)
-    unet.model.fit(X, Y, epochs=finetune_epochs, batch_size=params["batch_size"], verbose=2)
+    unet.model.fit(X, Y, epochs=finetune_epochs, batch_size=params["batch_size"], verbose=0)
     return unet.model
 
 def tune(train_images, n_folds=4, n_trials=10, epochs=25):
