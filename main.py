@@ -19,6 +19,8 @@ import keras
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
+import os
+
 def main():
     train_images, test_images = preprocess()
 
@@ -168,6 +170,8 @@ if __name__ == "__main__":
 
     model = keras.models.load_model("waldo-finder/waldo_unet.keras", compile=False)
 
+    os.makedirs("output", exist_ok=True)
+    
     for name, img, mask in train_images + test_images:
         show_prediction(model, name, img, mask, mult=16,
                         save_path=f"waldo-finder/output/pred_{name}.png")
