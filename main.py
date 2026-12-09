@@ -51,3 +51,4 @@ if __name__ == "__main__":
     print("mean predicted prob on Waldo crops:", model.predict(X[Y.max(axis=(1,2,3)) > 0][:32], verbose=0).max(axis=(1,2,3)).mean())
 
     inspect(model, train_images)
+    inspect(model, test_images)
