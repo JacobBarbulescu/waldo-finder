@@ -1,0 +1,110 @@
+{
+  "best_params": {
+    "learning_rate": 0.001,
+    "dropout": 0.2,
+    "batch_size": 16,
+    "base_filters": 16
+  },
+  "results": [
+    {
+      "params": {
+        "learning_rate": 0.0001,
+        "dropout": 0.3,
+        "batch_size": 16,
+        "base_filters": 32
+      },
+      "score": 0.083,
+      "seconds": 1225.4
+    },
+    {
+      "params": {
+        "learning_rate": 0.0003,
+        "dropout": 0.2,
+        "batch_size": 16,
+        "base_filters": 16
+      },
+      "score": 0.125,
+      "seconds": 869.0
+    },
+    {
+      "params": {
+        "learning_rate": 0.0001,
+        "dropout": 0.3,
+        "batch_size": 8,
+        "base_filters": 32
+      },
+      "score": 0.062,
+      "seconds": 1285.3
+    },
+    {
+      "params": {
+        "learning_rate": 0.001,
+        "dropout": 0.2,
+        "batch_size": 16,
+        "base_filters": 32
+      },
+      "score": 0.0,
+      "seconds": 1020.7
+    },
+    {
+      "params": {
+        "learning_rate": 0.0003,
+        "dropout": 0.3,
+        "batch_size": 16,
+        "base_filters": 16
+      },
+      "score": 0.0,
+      "seconds": 590.5
+    },
+    {
+      "params": {
+        "learning_rate": 0.0003,
+        "dropout": 0.2,
+        "batch_size": 16,
+        "base_filters": 32
+      },
+      "score": 0.0,
+      "seconds": 1026.0
+    },
+    {
+      "params": {
+        "learning_rate": 0.001,
+        "dropout": 0.2,
+        "batch_size": 8,
+        "base_filters": 32
+      },
+      "score": 0.0,
+      "seconds": 1291.3
+    },
+    {
+      "params": {
+        "learning_rate": 0.001,
+        "dropout": 0.2,
+        "batch_size": 16,
+        "base_filters": 16
+      },
+      "score": 0.208,
+      "seconds": 593.1
+    },
+    {
+      "params": {
+        "learning_rate": 0.0001,
+        "dropout": 0.3,
+        "batch_size": 8,
+        "base_filters": 16
+      },
+      "score": 0.0,
+      "seconds": 634.7
+    },
+    {
+      "params": {
+        "learning_rate": 0.0001,
+        "dropout": 0.3,
+        "batch_size": 16,
+        "base_filters": 16
+      },
+      "score": 0.0,
+      "seconds": 591.5
+    }
+  ]
+}
