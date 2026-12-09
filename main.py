@@ -55,51 +55,73 @@ def predict_prob(model, img, mult=16):
     return model(padded, training=False).numpy()[0, :h, :w, 0]
 
 
-def show_prediction(model, name, img, mask=None, mult=16, zoom=100, save_path=None):
+def top_k_peaks(prob, k=3, radius=40):
+    '''The k highest peaks at least `radius` pixels apart, as [(y, x, score)].'''
+    p = prob.copy()
+    peaks = []
+    for _ in range(k):
+        y, x = np.unravel_index(np.argmax(p), p.shape)
+        peaks.append((int(y), int(x), float(prob[y, x])))
+        p[max(y - radius, 0):y + radius, max(x - radius, 0):x + radius] = -1  # hide this spot
+    return peaks
+
+
+def show_prediction(model, name, img, mask=None, k=3, mult=16, zoom=100, save_path=None):
     '''
-    Top row:    image with predicted peak (cyan) and true mask (yellow) | probability heatmap
-    Bottom row: zoom on the predicted peak | zoom on the real Waldo
+    Top row:    image with the top-k guesses (numbered) and true mask | probability heatmap
+    Bottom row: zoom on each guess | zoom on the real Waldo
     '''
     prob = predict_prob(model, img, mult)
-    py, px = np.unravel_index(np.argmax(prob), prob.shape)
+    peaks = top_k_peaks(prob, k)
     has_waldo = mask is not None and mask.any()
-    hit = has_waldo and bool(mask[py, px])
+    hit_rank = next((i + 1 for i, (y, x, _) in enumerate(peaks) if has_waldo and mask[y, x]),
+                    None)
+    colors = ["cyan", "lime", "orange", "magenta", "white"]
 
     def crop(a, cy, cx):
         y0, x0 = max(cy - zoom, 0), max(cx - zoom, 0)
         return a[y0:cy + zoom, x0:cx + zoom], y0, x0
 
-    fig, axes = plt.subplots(2, 2, figsize=(16, 11),
-                             gridspec_kw={"height_ratios": [2, 1]})
+    fig = plt.figure(figsize=(4.5 * (k + 1), 12))
+    grid = fig.add_gridspec(2, k + 1, height_ratios=[2, 1])
 
-    # 1) image + predicted peak + true mask outline
-    ax = axes[0, 0]
+    # 1) image with numbered guesses and the true mask
+    ax = fig.add_subplot(grid[0, :(k + 1) // 2 + (k + 1) % 2])
     ax.imshow(img.astype(np.uint8))
-    ax.add_patch(plt.Circle((px, py), 40, fill=False, color="cyan", linewidth=2))
+    for i, (y, x, s) in enumerate(peaks):
+        c = colors[i % len(colors)]
+        ax.add_patch(plt.Circle((x, y), 40, fill=False, color=c, linewidth=2))
+        ax.text(x + 45, y, str(i + 1), color=c, fontsize=14, fontweight="bold")
     if has_waldo:
         ax.contour(mask, levels=[0.5], colors="yellow", linewidths=1.5)
-    title = f"{name}: peak {prob.max():.2f}"
-    if has_waldo:
-        title += f", Waldo {prob[mask == 1].max():.2f} -> {'HIT' if hit else 'MISS'}"
-    ax.set_title(title)
+        result = f"found by guess #{hit_rank}" if hit_rank else f"not in top {k}"
+        ax.set_title(f"{name}: Waldo {prob[mask == 1].max():.2f}, {result}")
+    else:
+        ax.set_title(f"{name}: no Waldo mask")
+    ax.axis("off")
 
     # 2) probability heatmap
-    ax = axes[0, 1]
+    ax = fig.add_subplot(grid[0, (k + 1) // 2 + (k + 1) % 2:])
     im = ax.imshow(prob, cmap="magma", vmin=0, vmax=1)
     if has_waldo:
         ax.contour(mask, levels=[0.5], colors="cyan", linewidths=1)
     fig.colorbar(im, ax=ax, fraction=0.03)
     ax.set_title("Waldo probability (cyan = true mask)")
+    ax.axis("off")
 
-    # 3) zoom on the predicted peak
-    ax = axes[1, 0]
-    c, y0, x0 = crop(img, py, px)
-    ax.imshow(c.astype(np.uint8))
-    ax.add_patch(plt.Circle((px - x0, py - y0), 20, fill=False, color="cyan", linewidth=2))
-    ax.set_title(f"Model's top pick ({prob[py, px]:.2f})")
+    # 3) one zoom per guess
+    for i, (y, x, s) in enumerate(peaks):
+        ax = fig.add_subplot(grid[1, i])
+        c, y0, x0 = crop(img, y, x)
+        ax.imshow(c.astype(np.uint8))
+        ax.add_patch(plt.Circle((x - x0, y - y0), 20, fill=False,
+                                color=colors[i % len(colors)], linewidth=2))
+        correct = has_waldo and mask[y, x]
+        ax.set_title(f"Guess #{i + 1}: {s:.2f}" + ("  ✓ WALDO" if correct else ""))
+        ax.axis("off")
 
     # 4) zoom on the real Waldo
-    ax = axes[1, 1]
+    ax = fig.add_subplot(grid[1, k])
     if has_waldo:
         ys, xs = np.nonzero(mask)
         wy, wx = int(ys.mean()), int(xs.mean())
@@ -110,15 +132,15 @@ def show_prediction(model, name, img, mask=None, mult=16, zoom=100, save_path=No
         ax.set_title("Real Waldo")
     else:
         ax.set_title("No Waldo mask")
+    ax.axis("off")
 
-    for ax in axes.flat:
-        ax.axis("off")
     plt.tight_layout()
     if save_path:
         plt.savefig(save_path, dpi=100)
         plt.close(fig)
     else:
         plt.show()
+    return hit_rank
 
 
 
