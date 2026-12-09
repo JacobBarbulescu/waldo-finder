@@ -181,9 +181,9 @@ def tune_tiramisu(train_images, n_folds=4, n_trials=10, epochs=25):
         results: [(dict, float)]
     '''
     param_space = {
-        "learning_rate": [1e-3, 3e-4, 1e-4],
-        "dropout": [0.1, 0.2, 0.3],
-        "batch_size": [4, 8],
+        "learning_rate": [1e-3, 3e-4],
+        "dropout": [0.2],
+        "batch_size": [8],
     }
 
     rng = np.random.default_rng(42)
