@@ -22,7 +22,7 @@ def main():
             "results": [{"params": p, "score": float(s)} for p, s in results],
         }, f, indent=2)
 
-def inspect(model, images, mult=32):
+def inspect(model, images, mult=16):
     for name, img, mask in images:
         h, w = mask.shape
         H, W = -(-h // mult) * mult, -(-w // mult) * mult
@@ -40,15 +40,18 @@ def inspect(model, images, mult=32):
 if __name__ == "__main__":
     #main()
 
-
+    
     train_images, test_images = preprocess()
 
     X, Y = _make_crops(_augment_data(train_images, np.random.default_rng(0)), np.random.default_rng(0))
     model = UNet(learning_rate=1e-3, base_filters=16, dropout=0.2).model
     history = model.fit(X, Y, epochs=25, batch_size=16, verbose=2)
 
+    model.save("waldo_unet.keras")
+    '''
     print("hit rate on TRAINING images:", evaluate(model, train_images))
     print("mean predicted prob on Waldo crops:", model.predict(X[Y.max(axis=(1,2,3)) > 0][:32], verbose=0).max(axis=(1,2,3)).mean())
 
     inspect(model, train_images)
     inspect(model, test_images)
+    '''
