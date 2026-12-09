@@ -11,6 +11,8 @@ from train.train import _make_crops
 
 from scipy import ndimage
 
+import random
+
 def main():
     train_images, test_images = preprocess()
 
