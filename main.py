@@ -1,4 +1,4 @@
-from train.train import tune, tune_pretrained, _augment_data
+from train.train import tune, tune_pretrained, tune_tiramisu
 from preprocessing.make_labels import preprocess, show_overlay
 
 import json
@@ -24,7 +24,7 @@ import os
 def main():
     train_images, test_images = preprocess()
 
-    best_params, results = tune_pretrained(train_images)
+    best_params, results = tune_tiramisu(train_images)
 
     with open("tuning.json", "w") as f:
         json.dump({
@@ -150,10 +150,11 @@ def show_prediction(model, name, img, mask=None, k=3, mult=16, zoom=100, save_pa
 
 if __name__ == "__main__":
     random.seed(0); np.random.seed(0); tf.random.set_seed(0)
-    #main()
+    main()
 
     
-    train_images, test_images = preprocess()
+    #train_images, test_images = preprocess()
+    
     '''
     X, Y = _make_crops(_augment_data(train_images, np.random.default_rng(0)), np.random.default_rng(0))
     model = UNet(learning_rate=1e-3, base_filters=16, dropout=0.2).model
@@ -167,7 +168,7 @@ if __name__ == "__main__":
     inspect(model, train_images)
     inspect(model, test_images)
     '''
-
+'''
     model = keras.models.load_model("waldo-finder/waldo_unet.keras", compile=False)
 
     os.makedirs("output", exist_ok=True)
@@ -175,3 +176,4 @@ if __name__ == "__main__":
     for name, img, mask in train_images + test_images:
         show_prediction(model, name, img, mask, mult=16,
                         save_path=f"output/pred_{name}.png")
+'''
