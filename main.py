@@ -174,4 +174,4 @@ if __name__ == "__main__":
     
     for name, img, mask in train_images + test_images:
         show_prediction(model, name, img, mask, mult=16,
-                        save_path=f"waldo-finder/output/pred_{name}.png")
+                        save_path=f"output/pred_{name}.png")
