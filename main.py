@@ -1,4 +1,4 @@
-from train.train import tune, tune_pretrained, tune_tiramisu
+from train.train import tune, tune_pretrained, tune_tiramisu, _augment_data
 from preprocessing.make_labels import preprocess, show_overlay
 
 import json
@@ -6,6 +6,7 @@ import json
 import numpy as np
 
 from train.unet_model import UNet
+from train.tiramisu_model import Tiramisu
 from train.stats import evaluate
 from train.train import _make_crops
 
@@ -41,11 +42,11 @@ def inspect(model, images, mult=16):
         prob = model(padded, training=False).numpy()[0, :h, :w, 0]
 
         waldo_peak = prob[mask == 1].max()
-        labels, n = ndimage.label(prob > 0.5)
+        labels, n = ndimage.label(prob > 0.1)
         blob_peaks = sorted([prob[labels == i].max() for i in range(1, n + 1)], reverse=True)
         rank = 1 + sum(p > waldo_peak for p in blob_peaks)
         print(f"{name}: Waldo peak {waldo_peak:.2f}, overall peak {prob.max():.2f}, "
-              f"{n} blobs above 0.5, Waldo ranks #{rank}")
+              f"{n} blobs above 0.1, Waldo ranks #{rank}")
 
 
 def predict_prob(model, img, mult=16):
@@ -150,26 +151,26 @@ def show_prediction(model, name, img, mask=None, k=3, mult=16, zoom=100, save_pa
 
 if __name__ == "__main__":
     random.seed(0); np.random.seed(0); tf.random.set_seed(0)
-    main()
+    #main()
 
     
-    #train_images, test_images = preprocess()
+    train_images, test_images = preprocess()
     
-    '''
+    
     X, Y = _make_crops(_augment_data(train_images, np.random.default_rng(0)), np.random.default_rng(0))
-    model = UNet(learning_rate=1e-3, base_filters=16, dropout=0.2).model
-    history = model.fit(X, Y, epochs=25, batch_size=16, verbose=2)
+    model = Tiramisu(learning_rate=1e-3, dropout=0.2).model
+    history = model.fit(X, Y, epochs=25, batch_size=8, verbose=2)
 
-    model.save("waldo_unet.keras")
+    model.save("waldo_tiramisu.keras")
     
-    print("hit rate on TRAINING images:", evaluate(model, train_images))
+    print("hit rate on TRAINING images:", evaluate(model, train_images, mult=32))
     print("mean predicted prob on Waldo crops:", model.predict(X[Y.max(axis=(1,2,3)) > 0][:32], verbose=0).max(axis=(1,2,3)).mean())
 
-    inspect(model, train_images)
-    inspect(model, test_images)
-    '''
+    inspect(model, train_images, mult=32)
+    inspect(model, test_images, mult=32)
+
 '''
-    model = keras.models.load_model("waldo-finder/waldo_unet.keras", compile=False)
+    model = keras.models.load_model("waldo-finder/waldo_tiramisu.keras", compile=False)
 
     os.makedirs("output", exist_ok=True)
     
