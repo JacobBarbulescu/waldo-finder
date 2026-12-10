@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 
-from train.unet_model import UNet
+from train.unet_model import UNet, PretrainedUNet
 from train.tiramisu_model import Tiramisu
 from train.stats import evaluate
 from train.train import _make_crops
@@ -157,20 +157,30 @@ if __name__ == "__main__":
     train_images, test_images = preprocess()
     
     
-    X, Y = _make_crops(_augment_data(train_images, np.random.default_rng(0)), np.random.default_rng(0))
-    model = Tiramisu(learning_rate=1e-3, dropout=0.2).model
-    history = model.fit(X, Y, epochs=25, batch_size=8, verbose=2)
+    X, Y = _make_crops(_augment_data(train_images, np.random.default_rng(0)),
+                       np.random.default_rng(0))
+    unet = PretrainedUNet(learning_rate=1e-3, dropout=0.1)
+    model = unet.model
 
-    model.save("waldo_tiramisu.keras")
-    
+    # Stage 1: encoder frozen
+    h1 = model.fit(X, Y, epochs=12, batch_size=8, verbose=2)
+    # Stage 2: fine-tune the encoder at a lower learning rate
+    unet.unfreeze_encoder(1e-4)
+    h2 = model.fit(X, Y, epochs=13, batch_size=8, verbose=2)
+    history = {k: h1.history[k] + h2.history[k] for k in h1.history}
+
+    model.save_weights("pretrained_unet.weights.h5")
+    model.save("waldo_pretrained_unet.keras")
+
     print("hit rate on TRAINING images:", evaluate(model, train_images, mult=32))
+    print("hit rate on TEST images:", evaluate(model, test_images, mult=32))
     print("mean predicted prob on Waldo crops:", model.predict(X[Y.max(axis=(1,2,3)) > 0][:32], verbose=0).max(axis=(1,2,3)).mean())
 
     inspect(model, train_images, mult=32)
     inspect(model, test_images, mult=32)
 
 '''
-    model = keras.models.load_model("waldo-finder/waldo_tiramisu.keras", compile=False)
+    model = keras.models.load_model("waldo-finder/waldo_pretrained_unet.keras", compile=False)
 
     os.makedirs("output", exist_ok=True)
     
