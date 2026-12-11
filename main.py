@@ -49,13 +49,29 @@ def inspect(model, images, mult=16):
               f"{n} blobs above 0.1, Waldo ranks #{rank}")
 
 
-def predict_prob(model, img, mult=16):
-    '''Full-image probability map, padded to a multiple of `mult` (16 scratch, 32 pretrained).'''
+def predict_prob(model, img, mult=32, tile=512, overlap=64):
+    '''Probability map for a full image, predicted in overlapping tiles to limit GPU memory.'''
     h, w = img.shape[:2]
     H, W = -(-h // mult) * mult, -(-w // mult) * mult
-    padded = np.zeros((1, H, W, 3), np.float32)
-    padded[0, :h, :w] = img
-    return model(padded, training=False).numpy()[0, :h, :w, 0]
+    padded = np.zeros((H, W, 3), np.float32)
+    padded[:h, :w] = img
+    prob = np.zeros((H, W), np.float32)
+
+    th, tw = min(tile, H), min(tile, W)
+    step_y, step_x = th - overlap, tw - overlap
+
+    def starts(total, t, step):
+        s = list(range(0, max(total - t, 0) + 1, step))
+        if s[-1] + t < total:
+            s.append(total - t)          # last tile flush with the edge
+        return s
+
+    for y in starts(H, th, step_y):
+        for x in starts(W, tw, step_x):
+            p = model(padded[None, y:y + th, x:x + tw], training=False).numpy()[0, ..., 0]
+            prob[y:y + th, x:x + tw] = np.maximum(prob[y:y + th, x:x + tw], p)
+
+    return prob[:h, :w]
 
 
 def top_k_peaks(prob, k=3, radius=40):
