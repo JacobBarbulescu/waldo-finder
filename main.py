@@ -158,7 +158,7 @@ if __name__ == "__main__":
 
     print(len(train_images), "training images,", len(test_images), "test images")
 
-    model = keras.models.load_model("/kaggle/input/models/jacobbarbulescu/waldo-finder/keras/default/1/waldo-finder/models/waldo_pretrained_unet.keras", compile=False)
+    model = keras.models.load_model("/kaggle/input/datasets/jacobbarbulescu/waldo-finder-models/waldo_pretrained_unet.keras", compile=False)
 
     os.makedirs("output", exist_ok=True)
     os.makedirs("output/pre", exist_ok=True)
@@ -169,14 +169,14 @@ if __name__ == "__main__":
         show_prediction(model, name, img, mask, mult=32,
                         save_path=f"output/pre/pred_{name}.png")
 
-    model = keras.models.load_model("/kaggle/input/models/jacobbarbulescu/waldo-finder/keras/default/1/waldo-finder/models/waldo_unet.keras", compile=False)
+    model = keras.models.load_model("/kaggle/input/datasets/jacobbarbulescu/waldo-finder-models/waldo_unet.keras", compile=False)
     
     for name, img, mask in test_images:
         show_prediction(model, name, img, mask, mult=16,
                         save_path=f"output/u/pred_{name}.png")
 
 
-    model = keras.models.load_model("/kaggle/input/models/jacobbarbulescu/waldo-finder/keras/default/1/waldo-finder/models/waldo_tiramisu.keras", compile=False)
+    model = keras.models.load_model("/kaggle/input/datasets/jacobbarbulescu/waldo-finder-models/waldo_tiramisu.keras", compile=False)
     
     for name, img, mask in test_images:
         show_prediction(model, name, img, mask, mult=32,
