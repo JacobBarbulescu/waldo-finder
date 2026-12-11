@@ -158,25 +158,25 @@ if __name__ == "__main__":
 
     print(len(train_images), "training images,", len(test_images), "test images")
 
-    model = keras.models.load_model("models/waldo_pretrained_unet.keras", compile=False)
+    model = keras.models.load_model("waldo-finder/models/waldo_pretrained_unet.keras", compile=False)
 
     os.makedirs("output", exist_ok=True)
     os.makedirs("output/pre", exist_ok=True)
     os.makedirs("output/u", exist_ok=True)
     os.makedirs("output/t", exist_ok=True)
-    
+
     for name, img, mask in test_images:
         show_prediction(model, name, img, mask, mult=32,
                         save_path=f"output/pre/pred_{name}.png")
 
-    model = keras.models.load_model("models/waldo_unet.keras", compile=False)
+    model = keras.models.load_model("waldo-finder/models/waldo_unet.keras", compile=False)
     
     for name, img, mask in test_images:
         show_prediction(model, name, img, mask, mult=16,
                         save_path=f"output/u/pred_{name}.png")
 
 
-    model = keras.models.load_model("models/waldo_tiramisu.keras", compile=False)
+    model = keras.models.load_model("waldo-finder/models/waldo_tiramisu.keras", compile=False)
     
     for name, img, mask in test_images:
         show_prediction(model, name, img, mask, mult=32,
