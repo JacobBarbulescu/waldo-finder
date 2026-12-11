@@ -155,36 +155,29 @@ if __name__ == "__main__":
 
     
     train_images, test_images = preprocess()
-    
-    
-    X, Y = _make_crops(_augment_data(train_images, np.random.default_rng(0)),
-                       np.random.default_rng(0))
-    unet = PretrainedUNet(learning_rate=1e-3, dropout=0.1)
-    model = unet.model
 
-    # Stage 1: encoder frozen
-    h1 = model.fit(X, Y, epochs=12, batch_size=8, verbose=2)
-    # Stage 2: fine-tune the encoder at a lower learning rate
-    unet.unfreeze_encoder(1e-4)
-    h2 = model.fit(X, Y, epochs=13, batch_size=8, verbose=2)
-    history = {k: h1.history[k] + h2.history[k] for k in h1.history}
+    print(len(train_images), "training images,", len(test_images), "test images")
 
-    model.save_weights("pretrained_unet.weights.h5")
-    model.save("waldo_pretrained_unet.keras")
-
-    print("hit rate on TRAINING images:", evaluate(model, train_images, mult=32))
-    print("hit rate on TEST images:", evaluate(model, test_images, mult=32))
-    print("mean predicted prob on Waldo crops:", model.predict(X[Y.max(axis=(1,2,3)) > 0][:32], verbose=0).max(axis=(1,2,3)).mean())
-
-    inspect(model, train_images, mult=32)
-    inspect(model, test_images, mult=32)
-
-'''
-    model = keras.models.load_model("waldo-finder/waldo_pretrained_unet.keras", compile=False)
+    model = keras.models.load_model("models/waldo_pretrained_unet.keras", compile=False)
 
     os.makedirs("output", exist_ok=True)
+    os.makedirs("output/pre", exist_ok=True)
+    os.makedirs("output/u", exist_ok=True)
+    os.makedirs("output/t", exist_ok=True)
     
-    for name, img, mask in train_images + test_images:
+    for name, img, mask in test_images:
+        show_prediction(model, name, img, mask, mult=32,
+                        save_path=f"output/pre/pred_{name}.png")
+
+    model = keras.models.load_model("models/waldo_unet.keras", compile=False)
+    
+    for name, img, mask in test_images:
         show_prediction(model, name, img, mask, mult=16,
-                        save_path=f"output/pred_{name}.png")
-'''
+                        save_path=f"output/u/pred_{name}.png")
+
+
+    model = keras.models.load_model("models/waldo_tiramisu.keras", compile=False)
+    
+    for name, img, mask in test_images:
+        show_prediction(model, name, img, mask, mult=32,
+                        save_path=f"output/t/pred_{name}.png")
